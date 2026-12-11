@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>コンピュータの画像処理を体験しよう！</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="page-header">
+      <p class="eyebrow">情報Ⅰ・画像のデジタル化</p>
+      <h1>コンピュータの画像処理を体験しよう！</h1>
+      <p class="lead">標本化・量子化・符号化の流れを確認しよう</p>
+    </header>
+
+    <section class="panel" aria-labelledby="upload-title">
+      <div class="section-heading">
+        <span class="step">準備</span>
+        <div><h2 id="upload-title">画像をアップロード</h2><p>標本化したい画像を選択してください。</p></div>
+      </div>
+      <div class="upload-row">
+        <label class="file-picker" for="imageInput">画像を選択</label>
+        <input id="imageInput" type="file" accept="image/*">
+        <span id="fileName" class="file-name">画像が選択されていません</span>
+      </div>
+      <div class="settings-row">
+        <label>横の画素数
+          <select id="columns">
+            <option value="8">8</option><option value="12">12</option>
+            <option value="16" selected>16</option><option value="20">20</option>
+            <option value="24">24</option><option value="32">32</option>
+          </select>
+        </label>
+        <label>縦の画素数
+          <select id="rows">
+            <option value="6">6</option><option value="8">8</option>
+            <option value="10">10</option><option value="12" selected>12</option>
+            <option value="16">16</option><option value="20">20</option>
+          </select>
+        </label>
+        <button id="startButton" class="primary" disabled>標本化スタート</button>
+      </div>
+      <p class="hint">画素数を変えると、画像を分割する細かさが変わります。</p>
+    </section>
+
+    <section class="panel" aria-labelledby="sampling-title">
+      <div class="section-heading">
+        <span class="step">STEP 1</span>
+        <div><h2 id="sampling-title">標本化 ― 画像を画素に分解する</h2><p>画像のマス目を選択して、1画素の色を調べます。</p></div>
+      </div>
+      <div id="canvasArea" class="canvas-area empty">
+        <div id="emptyMessage" class="empty-message">
+          <span class="empty-icon">▦</span>
+          <strong>ここに標本化した画像が表示されます</strong>
+          <span>画像を選択して「標本化スタート」を押してください。</span>
+        </div>
+        <canvas id="samplingCanvas" hidden aria-label="標本化された画像。マス目をクリックして画素を選択できます。"></canvas>
+      </div>
+      <div class="selection-line">
+        <span id="selectionText">画素はまだ選択されていません</span>
+        <span id="gridInfo" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="quant-title">
+      <div class="section-heading">
+        <span class="step">STEP 2</span>
+        <div><h2 id="quant-title">量子化 ― 画素をRGB値に変換する</h2><p>選択した画素のRGB値を、決められた段階の値に置き換えます。</p></div>
+      </div>
+      <div class="quant-controls">
+        <label>量子化の段階（RGB各成分）
+          <select id="levels" disabled>
+            <option value="256">256段階（元の値を保持）</option>
+            <option value="16">16段階</option>
+            <option value="4" selected>4段階</option>
+          </select>
+        </label>
+        <span class="hint-inline">段階数を変えると、量子化後の値が更新されます。</span>
+      </div>
+      <div id="quantContent" class="data-grid muted-box">
+        <p class="placeholder">標本化した画像から画素を1つ選択してください。</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="encode-title">
+      <div class="section-heading">
+        <span class="step">STEP 3</span>
+        <div><h2 id="encode-title">符号化 ― 数値を2進数で表す</h2><p>量子化されたRGB値を入力し、各成分を8ビットの2進数に変換します。</p></div>
+      </div>
+      <div class="encoding-inputs">
+        <label><span class="channel red">R</span>
+          <input id="inputR" type="number" min="0" max="255" step="1" placeholder="0～255" disabled>
+        </label>
+        <label><span class="channel green">G</span>
+          <input id="inputG" type="number" min="0" max="255" step="1" placeholder="0～255" disabled>
+        </label>
+        <label><span class="channel blue">B</span>
+          <input id="inputB" type="number" min="0" max="255" step="1" placeholder="0～255" disabled>
+        </label>
+      </div>
+      <div class="encode-actions">
+        <button id="encodeButton" class="primary" disabled>2進数に変換</button>
+        <span id="encodeMessage" class="hint-inline">画素を選択すると、量子化後の数値を入力できます。</span>
+      </div>
+      <div id="binaryResult" class="binary-result" hidden>
+        <div class="binary-row"><span class="channel red">R</span><code id="binaryR"></code></div>
+        <div class="binary-row"><span class="channel green">G</span><code id="binaryG"></code></div>
+        <div class="binary-row"><span class="channel blue">B</span><code id="binaryB"></code></div>
+        <div class="bit-total"><strong id="binaryCombined"></strong><span>合計 24ビット（8ビット × 3成分）</span></div>
+      </div>
+    </section>
+    <footer>このアプリはブラウザ内で動作します。画像は外部サーバーに送信されません。</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
