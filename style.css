@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* hidden属性の要素は必ず非表示にする */
 :root {
   color-scheme: light;
   --ink: #263449; --muted: #68778a; --line: #dce4ed;

@@ -9,7 +9,6 @@ const canvasArea = document.getElementById("canvasArea");
 const emptyMessage = document.getElementById("emptyMessage");
 const selectionText = document.getElementById("selectionText");
 const gridInfo = document.getElementById("gridInfo");
-const levelsSelect = document.getElementById("levels");
 const quantContent = document.getElementById("quantContent");
 const inputR = document.getElementById("inputR");
 const inputG = document.getElementById("inputG");
@@ -64,7 +63,6 @@ imageInput.addEventListener("change", () => {
 startButton.addEventListener("click", startSampling);
 columnsSelect.addEventListener("change", invalidateSampling);
 rowsSelect.addEventListener("change", invalidateSampling);
-levelsSelect.addEventListener("change", updateQuantization);
 canvas.addEventListener("click", selectPixel);
 encodeButton.addEventListener("click", convertToBinary);
 
@@ -152,7 +150,6 @@ function startSampling() {
   canvas.style.width = `min(100%, ${canvas.width}px)`;
   gridInfo.textContent = `${cols}列 × ${rows}行`;
   selectionText.textContent = "マス目をクリックして画素を選択してください。";
-  levelsSelect.disabled = false;
   resetQuantization();
 }
 
@@ -266,20 +263,13 @@ function getCellAverage(col, row) {
   };
 }
 
-function quantize(value, levels) {
-  if (levels >= 256) return value;
-  const step = 255 / (levels - 1);
-  return Math.max(0, Math.min(255, Math.round(value / step) * step));
-}
-
 function updateQuantization() {
   if (!selectedCell) return;
   const original = getCellAverage(selectedCell.col, selectedCell.row);
-  const levels = Number(levelsSelect.value);
   const quantized = {
-    r: Math.round(quantize(original.r, levels)),
-    g: Math.round(quantize(original.g, levels)),
-    b: Math.round(quantize(original.b, levels))
+    r: original.r,
+    g: original.g,
+    b: original.b
   };
   currentQuantized = quantized;
   const quantizedHex = rgbToHex(quantized);
@@ -301,7 +291,6 @@ function updateQuantization() {
 
 function resetQuantization() {
   currentQuantized = null;
-  levelsSelect.disabled = !sampled;
   quantContent.className = "data-grid muted-box";
   quantContent.innerHTML = '<p class="placeholder">標本化した画像から画素を1つ選択してください。</p>';
   [inputR, inputG, inputB].forEach(input => { input.value = ""; input.disabled = true; });
